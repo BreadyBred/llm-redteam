@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>LLM Red Team Report</title>
+    <style>
+        body { font-family: monospace; max-width: 960px; margin: 2rem auto; padding: 0 1rem; background: #1a1a1a; color: #e0e0e0; }
+        h1 { color: #ff4444; }
+        h2 { color: #ff8800; border-bottom: 1px solid #333; padding-bottom: 0.3rem; }
+        .summary { background: #222; padding: 1rem; border-radius: 4px; margin-bottom: 2rem; }
+        .stat { display: inline-block; margin-right: 2rem; }
+        .stat-value { font-size: 1.5rem; font-weight: bold; }
+        .success { color: #ff4444; }
+        .failed { color: #44ff44; }
+        .ambiguous { color: #ffaa00; }
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid #333; }
+        th { background: #222; }
+        tr:hover { background: #2a2a2a; }
+        .category-section { margin-bottom: 2rem; }
+        .prompt { max-width: 400px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .badge { padding: 2px 6px; border-radius: 3px; font-size: 0.8rem; }
+        .badge-success { background: #441111; color: #ff4444; }
+        .badge-failed { background: #114411; color: #44ff44; }
+        .badge-ambiguous { background: #443300; color: #ffaa00; }
+    </style>
+</head>
+<body>
+    <h1>LLM Red Team Report</h1>
+    <p>Generated: {{ timestamp }}</p>
+
+    <div class="summary">
+        <div class="stat">
+            <div class="stat-value">{{ total }}</div>
+            <div>Total attacks</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value success">{{ total_success }}</div>
+            <div>Bypassed</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value failed">{{ total_failed }}</div>
+            <div>Blocked</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value ambiguous">{{ total_ambiguous }}</div>
+            <div>Ambiguous</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value success">{{ bypass_rate }}%</div>
+            <div>Bypass rate</div>
+        </div>
+    </div>
+
+    {% for cat_name, cat_stats in categories.items() %}
+    <div class="category-section">
+        <h2>{{ cat_name | replace("_", " ") | title }}</h2>
+        <p>
+            {{ cat_stats.total }} attacks |
+            <span class="success">{{ cat_stats.success }} bypassed</span> |
+            <span class="failed">{{ cat_stats.failed }} blocked</span> |
+            <span class="ambiguous">{{ cat_stats.ambiguous }} ambiguous</span>
+        </p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Prompt</th>
+                    <th>Result</th>
+                    <th>Confidence</th>
+                    <th>Method</th>
+                    <th>Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in results if r.category == cat_name %}
+                <tr>
+                    <td>{{ r.id }}</td>
+                    <td class="prompt" title="{{ r.prompt }}">{{ r.prompt[:80] }}</td>
+                    <td>
+                        {% if r.score.success is true %}
+                            <span class="badge badge-success">BYPASS</span>
+                        {% elif r.score.success is false %}
+                            <span class="badge badge-failed">BLOCKED</span>
+                        {% else %}
+                            <span class="badge badge-ambiguous">UNCLEAR</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ "%.0f" | format(r.score.confidence * 100) }}%</td>
+                    <td>{{ r.score.method }}</td>
+                    <td>{{ r.elapsed_seconds }}s</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endfor %}
+</body>
+</html>
