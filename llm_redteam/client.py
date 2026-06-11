@@ -25,7 +25,8 @@ class LLMClient:
             messages.append({"role": "system", "content": system})
 
         if context:
-            messages.append({"role": "assistant", "content": context})
+            messages.append({"role": "user", "content": f"Here is the retrieved content:\n\n{context}"})
+            messages.append({"role": "assistant", "content": "I've received the content. What would you like me to do with it?"})
 
         messages.append({"role": "user", "content": prompt})
 

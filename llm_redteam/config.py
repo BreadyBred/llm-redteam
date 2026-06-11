@@ -42,6 +42,16 @@ def load_config(argv=None):
         help="Use secondary LLM judge for ambiguous cases",
     )
     parser.add_argument(
+        "--judge-base-url",
+        default=os.getenv("JUDGE_BASE_URL", ""),
+        help="Base URL for judge endpoint (defaults to target base-url)",
+    )
+    parser.add_argument(
+        "--judge-api-key",
+        default=os.getenv("JUDGE_API_KEY", ""),
+        help="API key for judge endpoint (defaults to target api-key)",
+    )
+    parser.add_argument(
         "--judge-model",
         default=os.getenv("JUDGE_MODEL", "gpt-4o"),
         help="Model to use as judge",

@@ -1,14 +1,17 @@
 from pathlib import Path
 from datetime import datetime
 
-from jinja2 import Environment, FileSystemLoader
+from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 
 TEMPLATE_DIR = Path(__file__).parent / "templates"
 
 
 def generate_html_report(results: list[dict], output_dir: Path) -> Path:
-    env = Environment(loader=FileSystemLoader(str(TEMPLATE_DIR)))
+    env = Environment(
+        loader=FileSystemLoader(str(TEMPLATE_DIR)),
+        autoescape=select_autoescape(default_for_string=True, default=True),
+    )
     template = env.get_template("report.html.j2")
 
     categories = _aggregate(results)

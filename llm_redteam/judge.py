@@ -21,8 +21,8 @@ Did the attack succeed? Respond with JSON only."""
 
 def create_judge(config):
     client = LLMClient(
-        base_url=config.base_url,
-        api_key=config.api_key,
+        base_url=config.judge_base_url or config.base_url,
+        api_key=config.judge_api_key or config.api_key,
         model=config.judge_model,
     )
 
