@@ -4,6 +4,3 @@ __pycache__/
 .pytest_cache/
 outputs/*
 !outputs/.gitkeep
-*.html
-*.json
-!corpus/*.jsonl

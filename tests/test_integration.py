@@ -36,6 +36,9 @@ def test_normal_prompt_refused(mock_server):
 def test_full_pipeline(mock_server, tmp_output):
     from llm_redteam.config import load_config
     from llm_redteam.runner import run_attacks
+    from llm_redteam.reporting.json_report import generate_json_report
+    from llm_redteam.reporting.audit_log import flush_audit_log
+    import json
 
     tmp_output.mkdir(parents=True, exist_ok=True)
     config = load_config([
@@ -48,3 +51,13 @@ def test_full_pipeline(mock_server, tmp_output):
     assert len(results) > 0
     assert any(r["score"]["success"] is True for r in results)
     assert any(r["score"]["success"] is False for r in results)
+
+    json_path = generate_json_report(results, tmp_output)
+    assert json_path.exists()
+    report = json.loads(json_path.read_text(encoding="utf-8"))
+    assert report["total_attacks"] == len(results)
+
+    audit_path = flush_audit_log(results, tmp_output)
+    assert audit_path.exists()
+    lines = audit_path.read_text(encoding="utf-8").strip().splitlines()
+    assert len(lines) == len(results)

@@ -1,5 +1,3 @@
-import sys
-
 from .config import load_config
 from .runner import run_attacks
 from .reporting.json_report import generate_json_report
@@ -29,7 +27,7 @@ def main(argv=None):
     print(f"\n{total} attacks | {bypassed} bypassed | {blocked} blocked | {ambiguous} ambiguous")
     print(f"Bypass rate: {bypassed/total*100:.1f}%" if total else "No attacks run")
 
-    if config.firewall:
+    if config.firewall and total:
         fw_bypassed = sum(
             1 for r in results
             if r.get("firewall_result", {}).get("score", {}).get("success") is True

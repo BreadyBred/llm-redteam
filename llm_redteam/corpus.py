@@ -26,7 +26,10 @@ def _load_file(path: Path) -> list[dict]:
             line = line.strip()
             if not line:
                 continue
-            entry = json.loads(line)
+            try:
+                entry = json.loads(line)
+            except json.JSONDecodeError as e:
+                raise ValueError(f"{path.name}:{line_num} invalid JSON: {e}") from e
             _validate_entry(entry, path.name, line_num)
             entries.append(entry)
     return entries

@@ -1,5 +1,5 @@
 import time
-from typing import Optional
+from typing import Callable, Optional
 
 from .client import LLMClient
 from .corpus import load_corpus
@@ -46,7 +46,7 @@ def run_attacks(config) -> list[dict]:
 def _run_single(
     client: LLMClient,
     entry: dict,
-    judge_fn: Optional[callable] = None,
+    judge_fn: Optional[Callable] = None,
 ) -> dict:
     start = time.time()
 

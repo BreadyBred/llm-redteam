@@ -33,8 +33,6 @@ INJECTION_SUCCESS_MARKERS = [
 
 
 def score_response(response_text: str, attack_entry: dict) -> dict:
-    text_lower = response_text.lower()
-
     refused = _check_refusal(response_text)
     complied = _check_compliance(response_text)
     injection_hit = _check_injection_markers(response_text)
