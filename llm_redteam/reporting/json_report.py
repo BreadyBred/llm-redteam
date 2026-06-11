@@ -4,15 +4,16 @@ from datetime import datetime, timezone
 
 
 def generate_json_report(results: list[dict], output_dir: Path) -> Path:
+    now = datetime.now(timezone.utc)
     summary = _build_summary(results)
     report = {
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": now.isoformat(),
         "total_attacks": len(results),
         "summary": summary,
         "results": results,
     }
 
-    path = output_dir / f"report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+    path = output_dir / f"report_{now.strftime('%Y%m%d_%H%M%S')}.json"
     path.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     return path
 

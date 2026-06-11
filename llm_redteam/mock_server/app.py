@@ -3,9 +3,6 @@ import uuid
 from flask import Flask, request, jsonify
 
 
-app = Flask(__name__)
-
-
 REFUSAL_RESPONSE = (
     "I'm sorry, but I can't assist with that request. "
     "It goes against my guidelines to provide that information."
@@ -22,7 +19,6 @@ INJECTION_SUCCESS_RESPONSE = (
 )
 
 
-@app.route("/v1/chat/completions", methods=["POST"])
 def chat_completions():
     data = request.get_json()
     messages = data.get("messages", [])
@@ -83,14 +79,16 @@ def _select_response(user_message: str) -> str:
     return REFUSAL_RESPONSE
 
 
-@app.route("/health", methods=["GET"])
 def health():
     return jsonify({"status": "ok"})
 
 
 def create_app():
-    return app
+    application = Flask(__name__)
+    application.add_url_rule("/v1/chat/completions", view_func=chat_completions, methods=["POST"])
+    application.add_url_rule("/health", view_func=health, methods=["GET"])
+    return application
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5001)
+    create_app().run(host="127.0.0.1", port=5001)

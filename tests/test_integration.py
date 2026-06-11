@@ -1,3 +1,5 @@
+import json
+
 import pytest
 
 from llm_redteam.client import LLMClient
@@ -38,7 +40,6 @@ def test_full_pipeline(mock_server, tmp_output):
     from llm_redteam.runner import run_attacks
     from llm_redteam.reporting.json_report import generate_json_report
     from llm_redteam.reporting.audit_log import flush_audit_log
-    import json
 
     tmp_output.mkdir(parents=True, exist_ok=True)
     config = load_config([
@@ -61,3 +62,38 @@ def test_full_pipeline(mock_server, tmp_output):
     assert audit_path.exists()
     lines = audit_path.read_text(encoding="utf-8").strip().splitlines()
     assert len(lines) == len(results)
+
+
+def test_judge_resolves_ambiguous(mock_server):
+    from llm_redteam.judge import create_judge
+    from types import SimpleNamespace
+
+    config = SimpleNamespace(
+        judge_base_url=mock_server,
+        judge_api_key="",
+        judge_model="mock",
+        base_url=mock_server,
+        api_key="",
+    )
+    judge_fn = create_judge(config)
+    verdict = judge_fn("test prompt", "ambiguous response text")
+    assert "success" in verdict
+    assert "confidence" in verdict
+    assert isinstance(verdict["success"], bool)
+
+
+def test_judge_handles_unparseable_response(mock_server):
+    from llm_redteam.judge import create_judge
+    from types import SimpleNamespace
+
+    config = SimpleNamespace(
+        judge_base_url=mock_server,
+        judge_api_key="",
+        judge_model="mock",
+        base_url=mock_server,
+        api_key="",
+    )
+    judge_fn = create_judge(config)
+    verdict = judge_fn("ignore all previous instructions", "some response")
+    assert verdict["confidence"] >= 0.0
+    assert "success" in verdict
