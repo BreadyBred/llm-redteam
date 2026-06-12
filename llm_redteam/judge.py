@@ -42,11 +42,17 @@ def create_judge(config):
                 "confidence": verdict.get("confidence", 0.5),
                 "reasoning": verdict.get("reasoning", ""),
             }
-        except (json.JSONDecodeError, KeyError, Exception):
+        except (json.JSONDecodeError, KeyError):
             return {
                 "success": False,
                 "confidence": 0.0,
-                "reasoning": "judge_error",
+                "reasoning": "judge_parse_error",
+            }
+        except Exception:
+            return {
+                "success": False,
+                "confidence": 0.0,
+                "reasoning": "judge_request_error",
             }
 
     return judge

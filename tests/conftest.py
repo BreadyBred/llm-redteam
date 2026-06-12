@@ -22,7 +22,7 @@ def _wait_for_server(url, timeout=5.0):
             resp = httpx.get(url, timeout=1.0)
             if resp.status_code == 200:
                 return True
-        except httpx.ConnectError:
+        except (httpx.ConnectError, httpx.ConnectTimeout):
             pass
         time.sleep(0.1)
     raise RuntimeError(f"Mock server did not become ready at {url}")

@@ -1,6 +1,6 @@
 import pytest
 
-from llm_redteam.corpus import load_corpus, _validate_entry, CORPUS_DIR
+from llm_redteam.corpus import load_corpus, _validate_entry
 
 
 def test_load_all_categories():

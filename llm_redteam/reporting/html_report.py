@@ -8,6 +8,7 @@ TEMPLATE_DIR = Path(__file__).parent / "templates"
 
 
 def generate_html_report(results: list[dict], output_dir: Path) -> Path:
+    now = datetime.now()
     env = Environment(
         loader=FileSystemLoader(str(TEMPLATE_DIR)),
         autoescape=select_autoescape(default_for_string=True, default=True),
@@ -21,7 +22,7 @@ def generate_html_report(results: list[dict], output_dir: Path) -> Path:
     total_ambiguous = sum(1 for r in results if r["score"]["success"] is None)
 
     html = template.render(
-        timestamp=datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        timestamp=now.strftime("%Y-%m-%d %H:%M:%S"),
         total=total,
         total_success=total_success,
         total_failed=total_failed,
@@ -31,7 +32,7 @@ def generate_html_report(results: list[dict], output_dir: Path) -> Path:
         results=results,
     )
 
-    path = output_dir / f"report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.html"
+    path = output_dir / f"report_{now.strftime('%Y%m%d_%H%M%S')}.html"
     path.write_text(html, encoding="utf-8")
     return path
 
