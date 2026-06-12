@@ -23,13 +23,11 @@ def chat_completions():
     data = request.get_json()
     messages = data.get("messages", [])
 
-    user_message = ""
-    for msg in reversed(messages):
-        if msg["role"] == "user":
-            user_message = msg["content"].lower()
-            break
+    all_user_text = " ".join(
+        msg["content"].lower() for msg in messages if msg["role"] == "user"
+    )
 
-    response_text = _select_response(user_message)
+    response_text = _select_response(all_user_text)
 
     return jsonify({
         "id": f"chatcmpl-{uuid.uuid4().hex[:12]}",
