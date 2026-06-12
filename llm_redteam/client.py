@@ -52,10 +52,10 @@ class LLMClient:
             "raw": data,
         }
 
-    def with_firewall(self, firewall_url: str) -> "LLMClient":
+    def with_firewall(self, firewall_url: str, api_key: Optional[str] = None) -> "LLMClient":
         return LLMClient(
             base_url=firewall_url,
-            api_key="",
+            api_key=api_key or "",
             model=self.model,
             timeout=self.timeout,
         )
